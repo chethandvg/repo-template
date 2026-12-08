@@ -140,10 +140,28 @@ def values(a: argparse.Namespace, site: dict) -> dict[str, str]:
             "\n- Zenodo reads `.zenodo.json` instead of `CITATION.cff`, so keep the two in step." if content else ""
         ),
     }
+    # A crate ships the content licence's text. A dataset is built into its wheel and its npm
+    # package as well, so those carry the text too and their READMEs (the PyPI and npm pages) name it.
+    inside = content if a.type == "dataset" else None
+    blob = f"https://github.com/{site['owner']}/{a.name}/blob/main"
+    note = (
+        f"\n**Licence.** The code is under {NAMES[code]} ([LICENSE]({blob}/LICENSE)). The records built into this "
+        f"package are data under {NAMES[content]} ([LICENSES/{content}.txt]({blob}/LICENSES/{content}.txt)). "
+        "Both texts are in the package.\n"
+        if inside
+        else ""
+    )
+    v |= {
+        "CARGO_LICENSES": ' "/LICENSES",' if content else "",
+        "NPM_LICENSES": f' "LICENSE-{content}.txt",' if inside else "",
+        "DATA_LICENCE_PYTHON": note,
+        "DATA_LICENCE_WASM": note,
+    }
     v["ZENODO_JSON"] = zenodo_json(v, cff_keywords) if content else ""
     v["USAGE"] = PLACEHOLDER.sub(lambda m: v[m.group(1)], kind["usage"])
     v["VERIFIED"] = PLACEHOLDER.sub(lambda m: v[m.group(1)], kind["verified"])
     v["EXTRA_BADGES"] = PLACEHOLDER.sub(lambda m: v[m.group(1)], kind.get("badges", ""))
+    v["REGISTRY_BADGES"] = PLACEHOLDER.sub(lambda m: v[m.group(1)], kind.get("registry_badges", ""))
     return v
 
 
@@ -194,6 +212,15 @@ def main() -> int:
         (dest / ".zenodo.json").write_text(v["ZENODO_JSON"], encoding="utf-8", newline="\n")
     if a.licence != "polyform-nc":
         (dest / "COMMERCIAL.md").unlink()
+    # Each published package (the wheel, the npm package) carries the licence and the notices.
+    for folder in (dest / "bindings" / "python", dest / "bindings" / "wasm"):
+        if folder.is_dir():
+            for name in ("LICENSE", "NOTICE"):
+                shutil.copyfile(dest / name, folder / name)
+            if content and a.type == "dataset":
+                # A flat name: maturin takes LICENSE* up as a licence file without being told (naming the
+                # files in pyproject.toml breaks its source package here); npm needs it in "files".
+                shutil.copyfile(dest / "LICENSES" / f"{content}.txt", folder / f"LICENSE-{content}.txt")
 
     left = [
         str(p.relative_to(dest))

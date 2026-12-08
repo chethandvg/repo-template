@@ -3,7 +3,7 @@
 **{{DESCRIPTION}}**
 
 [![CI](https://github.com/{{OWNER}}/{{REPO}}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{OWNER}}/{{REPO}}/actions/workflows/ci.yml){{EXTRA_BADGES}}
-[![Licence](https://img.shields.io/badge/licence-{{LICENSE_BADGE}}-blue)](LICENSE)
+[![Licence](https://img.shields.io/badge/licence-{{LICENSE_BADGE}}-blue)](LICENSE){{REGISTRY_BADGES}}
 
 Part of **[{{SERIES}}]({{PROJECT_URL}}/)**, open code for the rhythms of life in which every claim says how it is known: proved, verified, tested, referenced or assumed.
 

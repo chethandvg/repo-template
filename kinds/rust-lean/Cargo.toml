@@ -11,7 +11,7 @@ homepage = "{{PROJECT_URL}}/repos/{{REPO}}/"
 readme = "README.md"
 keywords = {{KEYWORDS_TOML}}
 categories = ["mathematics", "science"]
-include = ["/src", "/README.md", "/LICENSE", "/NOTICE", "/CHANGELOG.md"]
+include = ["/src", "/README.md", "/LICENSE",{{CARGO_LICENSES}} "/NOTICE", "/CHANGELOG.md"]
 
 [dependencies]
 
